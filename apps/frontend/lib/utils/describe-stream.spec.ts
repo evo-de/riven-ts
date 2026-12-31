@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { describeStream } from "./describe-stream.ts";
+import { describeStream, getRawTitle } from "./describe-stream.ts";
 
 it("describes a stream's resolution, quality, codec and audio", () => {
   expect(
@@ -57,4 +57,12 @@ it("ignores a part with an unexpected value", () => {
   expect(
     describeStream({ resolution: "1080p", languages: "en" }),
   ).toStrictEqual(["1080p"]);
+});
+
+it("reads the raw title, or null when there's none", () => {
+  expect(getRawTitle({ rawTitle: "Movie.2024.1080p.mkv" })).toBe(
+    "Movie.2024.1080p.mkv",
+  );
+  expect(getRawTitle({ rawTitle: 42 })).toBeNull();
+  expect(getRawTitle({})).toBeNull();
 });

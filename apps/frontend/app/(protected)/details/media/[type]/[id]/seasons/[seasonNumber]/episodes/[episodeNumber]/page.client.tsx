@@ -1,3 +1,10 @@
+import { cn } from "cn";
+import { Suspense } from "react";
+
+import { fly } from "#components/_animations/fly.ts";
+import { ErrorFallback } from "#components/error-fallback/error-fallback.tsx";
+
+import { ItemActiveStream } from "../../../../_components/item-active-stream/item-active-stream.tsx";
 import { ShowChildLayout } from "../../_components/show-child-layout.tsx";
 import { EpisodeCast } from "./_components/episode-cast.tsx";
 import { EpisodeNavigation } from "./_components/episode-navigation.tsx";
@@ -17,8 +24,8 @@ interface EpisodeDetailsPageProps {
 }
 
 /**
- * Episode details route with the episode's state and cast, and links to the
- * season's previous and next episodes.
+ * Episode details route with the episode's state, cast and current stream, and
+ * links to the season's previous and next episodes.
  */
 export function EpisodeDetailsPage({
   show,
@@ -34,6 +41,29 @@ export function EpisodeDetailsPage({
         seasonNumber={episode.seasonNumber}
         episodeNumber={episode.number}
       />
+      <Suspense fallback={null}>
+        <ErrorFallback
+          className="
+            mt-8
+            md:mt-12
+          "
+          message="Failed to load the current stream."
+        >
+          <ItemActiveStream
+            className={cn(
+              `
+                mt-8 max-w-7xl delay-375 animation-duration-400
+                md:mt-12
+              `,
+              fly,
+            )}
+            externalId={show.id}
+            mediaType="episode"
+            seasonNumber={episode.seasonNumber}
+            episodeNumber={episode.number}
+          />
+        </ErrorFallback>
+      </Suspense>
       <EpisodeNavigation
         showId={show.id}
         previousEpisode={previousEpisode}

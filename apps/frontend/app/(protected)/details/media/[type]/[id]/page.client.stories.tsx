@@ -21,9 +21,14 @@ import {
   unrequestedShow,
 } from "#app/(protected)/details/media/[type]/[id]/media-details.fixtures.ts";
 import { MediaDetailsPage } from "#app/(protected)/details/media/[type]/[id]/page.client.tsx";
+import {
+  movieFile,
+  movieStream,
+} from "#components/media/active-stream-panel/active-stream-panel.fixtures.ts";
 import { api } from "#mocks/graphql.ts";
 import { createHasPermissionHandler } from "#mocks/handlers/has-permission.handler.ts";
 import {
+  mockActiveStream,
   mockItemCast,
   mockItemRecommendations,
   mockItemRequestChanges,
@@ -240,11 +245,13 @@ export const CompletedMovie = UnrequestedMovie.extend({
 
     const { itemRequestId, primaryMediaItemId, publishState, handlers } =
       mockRequestedMovie({
+        // A manager or admin can choose the stream, so sees the one in use
         availableActions: [
           "delete",
           "reset",
           "retry",
           "blacklist_active_stream",
+          "manual_scrape",
         ],
         mediaItem: args.data.mediaItem,
       });
@@ -254,6 +261,12 @@ export const CompletedMovie = UnrequestedMovie.extend({
     msw.use(
       ...handlers,
       itemRequestChanges.handler,
+      mockActiveStream({
+        itemRequestId,
+        mediaItem: { __typename: "Movie", id: primaryMediaItemId },
+        stream: movieStream,
+        files: [movieFile],
+      }),
       mockMutationWithIdEqualityCheck(
         DELETE_ITEM_REQUEST,
         itemRequestId,
@@ -311,6 +324,23 @@ export const CompletedMovie = UnrequestedMovie.extend({
     );
   },
 });
+
+CompletedMovie.test(
+  "Shows the stream the movie is using to a user who can choose it",
+  async ({ canvas }) => {
+    const heading = await canvas.findByRole("heading", {
+      name: "Current Stream",
+    });
+
+    // The section flies in, so it isn't visible straight away
+    await waitFor(async () => {
+      await expect(heading).toBeVisible();
+    });
+    await expect(
+      canvas.getByText("2.37 GiB · StremThru (torbox)"),
+    ).toBeVisible();
+  },
+);
 
 CompletedMovie.test(
   'Resets the item when the "Reset" button is clicked',
