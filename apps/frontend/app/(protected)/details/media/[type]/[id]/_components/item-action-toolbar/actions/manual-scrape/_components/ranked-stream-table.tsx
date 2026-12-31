@@ -10,8 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "#components/_ui/table.tsx";
-
-import { describeStream } from "../_utilities/describe-stream.ts";
+import { describeStream } from "#lib/utils/describe-stream.ts";
 
 import type { ManualScrapeMediaItemMutation } from "../_mutations/manual-scrape.mutation.typegen.ts";
 

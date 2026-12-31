@@ -333,7 +333,8 @@ export class MediaItemResolver {
     return mediaItem.itemRequest.loadOrFail();
   }
 
-  @RequirePermissions({ instance: ["manage-settings"] })
+  // Whoever can choose the stream Riven downloads can see the one it's using
+  @RequirePermissions(mediaItemActionPermissions.manualScrape)
   @FieldResolver(() => Stream)
   public async activeStream(@Root() mediaItem: MediaItem) {
     return mediaItem.activeStream?.loadOrFail();

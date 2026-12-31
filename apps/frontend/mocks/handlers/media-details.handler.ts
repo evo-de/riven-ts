@@ -2,6 +2,7 @@ import { HttpResponse } from "msw/http";
 
 import { GET_MEDIA_ITEM_ACTIONS } from "#app/(protected)/details/media/[type]/[id]/_components/item-action-toolbar/_queries/get-media-item-actions.query.ts";
 import { ON_ITEM_REQUEST_CHANGED } from "#app/(protected)/details/media/[type]/[id]/_components/item-action-toolbar/_subscriptions/on-item-request-changed.subscription.ts";
+import { GET_MEDIA_ITEM_ACTIVE_STREAM } from "#app/(protected)/details/media/[type]/[id]/_components/item-active-stream/_queries/get-media-item-active-stream.query.ts";
 import { GET_ITEM_CAST } from "#app/(protected)/details/media/[type]/[id]/_components/item-cast/_queries/get-item-cast.query.ts";
 import { GET_ITEM_RECOMMENDATIONS } from "#app/(protected)/details/media/[type]/[id]/_components/item-recommendations/_queries/get-item-recommendations.query.ts";
 import { GET_ITEM_SEASON_STATES } from "#app/(protected)/details/media/[type]/[id]/_components/item-seasons/_queries/get-item-season-states.query.ts";
@@ -23,6 +24,10 @@ import type {
   MediaItemAction,
   MediaItem,
 } from "#app/_types/__generated__/graphql.ts";
+import type {
+  ActiveStream,
+  ActiveStreamFile,
+} from "#components/media/active-stream-panel/active-stream-panel.tsx";
 import type { TypedDocumentNode } from "@apollo/client";
 import type { MediaItemState } from "@repo/util-plugin-sdk/dto/enums/media-item-state.enum";
 import type { TopLevelMediaItemType } from "@repo/util-plugin-sdk/dto/enums/top-level-media-item-type.enum";
@@ -167,6 +172,44 @@ export const mockRequestedMovie = ({
     ],
   };
 };
+
+/**
+ * Mocks the stream a requested movie or episode is using. It's only shown to users who are offered
+ * the `manual_scrape` action, so include that in the item's available actions.
+ */
+export const mockActiveStream = ({
+  itemRequestId,
+  mediaItem,
+  stream,
+  files,
+}: {
+  itemRequestId: string;
+  mediaItem: { __typename: "Movie" | "Episode"; id: string };
+  stream: ActiveStream | null;
+  files: ActiveStreamFile[];
+}) =>
+  api.query(GET_MEDIA_ITEM_ACTIVE_STREAM, () =>
+    HttpResponse.json({
+      data: {
+        itemRequestByExternalIds: {
+          __typename: "ItemRequest",
+          id: itemRequestId,
+          mediaItem: {
+            ...mediaItem,
+            activeStream: stream && { __typename: "Stream", ...stream },
+            mediaEntries: files.map((file) => ({
+              __typename: "MediaEntry",
+              id: file.id,
+              originalFilename: file.originalFilename,
+              fileSize: { __typename: "FileSize", size: file.size },
+              pluginDisplayName: file.pluginDisplayName,
+              provider: file.provider,
+            })),
+          },
+        },
+      },
+    }),
+  );
 
 export const SEASON_POSTER_URLS = [
   "https://artworks.thetvdb.com/banners/v4/season/830385/posters/6187fabf54442.jpg",

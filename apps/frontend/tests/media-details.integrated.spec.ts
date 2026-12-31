@@ -256,7 +256,17 @@ test.describe("manually scraping a completed movie", () => {
         page.getByRole("status", { name: "Completed" }),
       ).toBeVisible();
 
-      // The movie now uses the picked stream
+      // The movie now uses the picked stream, which the page shows once it's reloaded
+      await page.reload();
+
+      await expect(
+        page
+          .getByRole("region", { name: "Current stream" })
+          .getByText(titleOf(selectedTorrent))
+          .first(),
+      ).toBeVisible();
+
+      await waitForHydration(manualScrapeButton);
       await manualScrapeButton.click();
 
       await expect(
@@ -273,7 +283,9 @@ test.describe("manually scraping a completed movie", () => {
   test.describe("as a user", () => {
     test.use({ signedInAs: "user" });
 
-    test("can't scrape the movie by hand", async ({ page }) => {
+    test("can't scrape the movie by hand or see its stream", async ({
+      page,
+    }) => {
       await page.goto(moviePath);
 
       await expect(
@@ -287,6 +299,9 @@ test.describe("manually scraping a completed movie", () => {
 
       await expect(
         page.getByRole("button", { name: "Manual scrape" }),
+      ).toHaveCount(0);
+      await expect(
+        page.getByRole("region", { name: "Current stream" }),
       ).toHaveCount(0);
     });
   });

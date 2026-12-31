@@ -1,11 +1,11 @@
 import { cn } from "cn";
 
 import { fly } from "#components/_animations/fly.ts";
-// import { FileInformationPanel } from "#components/media/file-information-panel/file-information-panel.tsx";
 
 import { MoreDetailsPanel } from "./more-details-panel";
 
 import type { IndexerData } from "#app/_types/__generated__/graphql.ts";
+import type { ReactNode } from "react";
 
 interface ItemMetadataProps {
   data: Pick<
@@ -19,9 +19,13 @@ interface ItemMetadataProps {
     | "imdbId"
     | "type"
   >;
+  /**
+   * The stream the media item is using, shown beside its details.
+   */
+  currentStream?: ReactNode;
 }
 
-export function ItemMetadata({ data }: ItemMetadataProps) {
+export function ItemMetadata({ data, currentStream }: ItemMetadataProps) {
   return (
     <section
       className={cn(
@@ -48,18 +52,7 @@ export function ItemMetadata({ data }: ItemMetadataProps) {
           imdbId={data.imdbId ?? null}
           externalLinks={[]}
         />
-        {
-          // data.mediaDetails.type === "movie" &&
-          //   data.mediaDetails.filesystemEntries.length > 0 && (
-          //     <FileInformationPanel
-          //       entries={data.mediaDetails.filesystemEntries}
-          //       fallbackMediaMetadata={data.mediaDetails.mediaMetadata}
-          //       onDeleteEntry={() => {
-          //         /* empty */
-          //       }}
-          //     />
-          //   )
-        }
+        {currentStream}
       </div>
     </section>
   );

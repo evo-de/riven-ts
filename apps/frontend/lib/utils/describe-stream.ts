@@ -51,6 +51,13 @@ function formatNumbers(label: string, numbers: number[] = []) {
 }
 
 /**
+ * @returns The torrent title the stream was parsed from, or `null` if its parsed data has none
+ */
+export function getRawTitle(parsedData: Record<string, unknown>) {
+  return optionalString.parse(parsedData["rawTitle"]) ?? null;
+}
+
+/**
  * @returns Short labels for what a stream contains, such as its resolution, codec and seasons
  */
 export function describeStream(parsedData: Record<string, unknown>) {

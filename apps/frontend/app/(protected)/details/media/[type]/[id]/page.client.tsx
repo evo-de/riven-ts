@@ -1,4 +1,9 @@
+import { Suspense } from "react";
+
+import { ErrorFallback } from "#components/error-fallback/error-fallback.tsx";
+
 import { SingleMediaItem } from "../../_components/single-media-item.tsx";
+import { ItemActiveStream } from "./_components/item-active-stream/item-active-stream.tsx";
 import { ItemCast } from "./_components/item-cast/item-cast.tsx";
 import { ItemMetadata } from "./_components/item-metadata.tsx";
 import { ItemRecommendations } from "./_components/item-recommendations/item-recommendations.tsx";
@@ -22,7 +27,20 @@ export function MediaDetailsPage({ data }: MediaDetailsPageProps) {
       slots={{
         seasonList: data.type === "show" && <ItemSeasons id={data.id} />,
         castList: <ItemCast id={data.id} type={data.type} />,
-        itemMetadata: <ItemMetadata data={data} />,
+        itemMetadata: (
+          <ItemMetadata
+            data={data}
+            currentStream={
+              data.type === "movie" && (
+                <Suspense fallback={null}>
+                  <ErrorFallback message="Failed to load the current stream.">
+                    <ItemActiveStream externalId={data.id} mediaType="movie" />
+                  </ErrorFallback>
+                </Suspense>
+              )
+            }
+          />
+        ),
         itemRecommendations: (
           <ItemRecommendations id={data.id} type={data.type} />
         ),
